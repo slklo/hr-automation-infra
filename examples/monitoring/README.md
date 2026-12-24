@@ -4,7 +4,7 @@
 
 This standalone root configuration demonstrates the relative source path for the
 [`monitoring` module](../../modules/monitoring). The module is empty, so this example
-creates nothing. It is not part of the development deployment.
+creates nothing. It is independent of the deployment at the repository root.
 
 From the repository root:
 

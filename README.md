@@ -1,8 +1,10 @@
 # HR Automation Infrastructure
 
 Terraform repository scaffold for an AWS-based university Cloud & Distributed
-Systems project. It separates reusable modules, deployment roots, examples,
-Kubernetes manifests, and mock applications.
+Systems project with a single AWS test deployment. The repository root is the
+Terraform root module, with all root configuration in `main.tf`. Reusable
+modules, state bootstrap, examples, Kubernetes manifests, and mock applications
+live in their own directories.
 
 **Status:** structure and documentation only. No AWS resources, data sources,
 providers, remote backends, application code, or Kubernetes workloads are
@@ -17,17 +19,17 @@ implemented. Local validation requires no AWS credentials.
 | 3 | Networking and Security | VPC, subnets, route tables, security groups, IAM, Route 53, ACM |
 | 4 | Messaging and Monitoring | SQS, DLQ, CloudWatch, SNS |
 
-Each owner implements their own area in a follow-up change. Interfaces and
-cross-module integration are agreed together.
+Each member develops and tests their assigned modules independently. The
+architect will integrate completed modules through the root `main.tf` after
+the team agrees on their interfaces.
 
 ## Repository structure
 
 ```text
 .
+├── main.tf                 # Single deployment root; integration comes later
 ├── bootstrap/
 │   └── terraform-state/    # Independent state-storage root
-├── environments/
-│   └── dev/                # Integrated development root
 ├── modules/                # Reusable Terraform modules
 │   ├── frontend/           # Member 2: frontend delivery
 │   ├── networking/         # Member 3: network boundaries and connectivity
@@ -65,17 +67,34 @@ cross-module integration are agreed together.
 └── Makefile
 ```
 
-Every module contains `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`,
-and `README.md`. The two deployment roots and six examples use the same file
-layout. Other leaf directories contain a README so Git can record them; Git does
+Every reusable module contains `main.tf`, `variables.tf`, `outputs.tf`,
+`versions.tf`, and `README.md`. State bootstrap and the six examples retain this
+layout. The repository root uses only `main.tf` for Terraform configuration.
+Other leaf directories contain documentation so Git can record them; Git does
 not track empty directories.
+
+## Deployment root
+
+Run deployment commands from the repository root. Its `main.tf` currently holds
+only the Terraform version requirement and integration TODOs. The architect will
+later add the deployment's provider settings, backend, inputs, outputs, and
+module calls to this file, using paths such as `./modules/networking`.
+
+TODO: Agree on account, region, project name, tags, and module contracts.
+TODO: Configure the provider and remote state after the bootstrap design is ready.
+TODO: Connect modules through explicit inputs and outputs.
+
+Keep reusable behavior in `modules/` and deployment configuration in root `main.tf`.
+Add non-sensitive sample variable values only after the input contract exists.
+Keep bootstrap state separate from application state. Do not place AWS
+credentials in Terraform files or backend settings.
 
 ## Directory guide
 
 | Directory | Purpose |
 | --- | --- |
+| `.` | Single test deployment root; `main.tf` will hold provider settings, backend configuration, inputs, outputs, and module integration. |
 | `bootstrap/terraform-state` | Separate root reserved for creating and maintaining shared Terraform state storage. |
-| `environments/dev` | Root that will configure the provider, backend, environment values, and module composition. |
 | `modules/frontend` | Reusable frontend S3, CloudFront, and Origin Access Control interface. |
 | `modules/networking` | Reusable VPC, subnet, routing, and security group interface. |
 | `modules/iam` | Reusable IAM role and policy interface. |
@@ -112,10 +131,28 @@ make fmt-check
 make validate
 ```
 
-`make validate` initializes each configuration with its backend disabled, then
-validates it. The current configurations have no external dependencies. This
-creates ignored local `.terraform/` directories only. There are no apply or
-destroy targets.
+To validate only the deployment root:
+
+```sh
+terraform init -backend=false -input=false
+terraform validate
+```
+
+Members can validate their own modules independently, for example:
+
+```sh
+terraform -chdir=modules/frontend init -backend=false -input=false
+terraform -chdir=modules/frontend validate
+```
+
+Use the corresponding `examples/` configuration to check a module's sample
+inputs and outputs once its interface is implemented.
+
+`make validate` checks the repository root, state bootstrap, every reusable
+module, and every example. It initializes each configuration with its backend
+disabled, then validates it. The current configurations have no external
+dependencies. This creates ignored local `.terraform/` directories only. There
+are no apply or destroy targets.
 
 When AWS providers are introduced, initialization will need provider downloads;
 validation must still remain independent of live AWS infrastructure. Commit

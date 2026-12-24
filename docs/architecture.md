@@ -8,14 +8,22 @@ infrastructure. Every component below remains a TODO.
 1. `bootstrap/terraform-state` will establish shared Terraform state storage.
    It has a separate state and lifecycle from application infrastructure.
 2. `modules/` will hold reusable capabilities with explicit inputs and outputs.
-3. `environments/dev` will configure the AWS provider, backend, and development
-   values, then connect module instances.
+3. The repository root (`.`) is the Terraform root module for the single AWS test
+   deployment. All of its Terraform configuration belongs in `main.tf`. It holds
+   only the version requirement and TODOs until the architect integrates modules.
+   Future module sources will use `./modules/<name>` paths.
 4. `kubernetes/` will hold application manifests used after the cluster is ready.
 5. `mock-app/` will provide small applications for integration exercises.
-6. `examples/` will demonstrate individual modules separately from development.
+6. `examples/` will demonstrate individual modules separately from the deployment.
 
 Frontend assets, HR documents, and Terraform state have different purposes and
 ownership. Keep their future storage designs and access policies separate.
+
+Each member develops and validates their assigned modules independently. Once
+implementations and interfaces are ready, the architect adds provider and backend
+configuration, inputs, outputs, and module calls to root `main.tf`. Reusable
+modules keep their existing internal file structure. Bootstrap and examples
+retain their separate purposes; they are not additional deployment environments.
 
 ## Planned application path
 
@@ -49,7 +57,7 @@ These are discussion topics, not implemented Terraform variable or output names.
 | service owners | monitoring | Log sources, metrics, thresholds, and notification destinations |
 
 Avoid circular dependencies: agree on who creates security rules and role
-bindings before connecting modules. The deployment root should pass explicit
+bindings before connecting modules. The root `main.tf` should pass explicit
 values between modules. Kubernetes rollout follows infrastructure readiness;
 do not add deployment orchestration to this scaffold.
 
@@ -58,7 +66,7 @@ do not add deployment orchestration to this scaffold.
 - TODO (Member 1 with all owners): choose account, region, naming, tags, and a
   consistent AWS provider version.
 - TODO (Member 1 with Member 3): define remote state storage, locking, access,
-  recovery, and separate state keys.
+  recovery, and distinct state keys for bootstrap and the application deployment.
 - TODO (Member 3 with Member 1): define address ranges, subnet layout, traffic
   rules, and the application's public entry point.
 - TODO (Member 2 with Member 3): define frontend domain, certificate region,

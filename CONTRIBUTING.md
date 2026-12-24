@@ -7,7 +7,9 @@ reviewed contribution within your assigned area.
 
 Use the ownership table in [README.md](README.md) to find the responsible member.
 Coordinate changes to another member's module with that member. Member 1
-coordinates architecture, shared Terraform conventions, and environment wiring.
+coordinates architecture, shared Terraform conventions, and integration through
+the root `main.tf`. Members develop and test their assigned modules independently;
+the architect connects them after their implementations and contracts are ready.
 
 Before implementing a module, agree on its inputs, outputs, ownership, and
 dependencies. Document the contract in its README. Keep changes focused and
@@ -18,14 +20,21 @@ avoid editing unrelated files.
 - Use lowercase `snake_case` for resource labels, variables, outputs, and locals.
 - Keep existing module directory names lowercase.
 - Use descriptive labels, such as `document_bucket`; avoid labels such as `this1`.
-- Use `main.tf` for resources, `variables.tf` for inputs, `outputs.tf` for
-  outputs, and `versions.tf` for Terraform and provider requirements.
+- Keep all deployment root Terraform configuration in `main.tf`, including
+  version requirements, future providers, backend, inputs, outputs, and module calls.
+- Preserve the file structure inside reusable modules, bootstrap, and examples:
+  `main.tf` for resources, `variables.tf` for inputs, `outputs.tf` for outputs,
+  and `versions.tf` for Terraform and provider requirements.
 - Add descriptions and types to variables, descriptions to outputs, and input
   validation where it expresses a meaningful constraint.
-- Keep environment values in deployment roots. Pass dependencies through module
-  inputs and outputs instead of hard-coding identifiers.
-- Configure providers and backends in root configurations. Reusable modules
-  declare provider requirements and receive provider configuration from callers.
+- Keep deployment configuration in root `main.tf`. Pass dependencies through
+  module inputs and outputs instead of hard-coding identifiers.
+- Configure deployment providers and the backend in root `main.tf`. State
+  bootstrap and standalone examples remain independent root configurations.
+  Reusable modules declare provider requirements and receive provider
+  configuration from callers.
+- Use `./modules/<name>` for module sources in the repository root. Examples
+  keep their existing `../../modules/<name>` source paths.
 - Use English for documentation, names, comments, and meaningful TODOs.
 - Agree on AWS resource naming and shared tags before implementing resources.
 
@@ -40,9 +49,19 @@ identify the responsible owner where useful.
 4. Run `make fmt`, `make fmt-check`, and `make validate`.
 5. Open a pull request describing the behavior, ownership, and checks performed.
 
-The validation target runs initialization with `-backend=false`; it does not
+Run these commands from the repository root. The validation target includes the
+root module and runs initialization with `-backend=false`; it does not
 deploy resources. Do not run `terraform apply` or `terraform destroy` as part
 of scaffold work or automated validation.
+
+For an independent module check, replace `frontend` with your assigned module:
+
+```sh
+terraform -chdir=modules/frontend init -backend=false -input=false
+terraform -chdir=modules/frontend validate
+```
+
+Keep root `main.tf` minimal until the architect integrates completed modules.
 
 ## State, secrets, and generated files
 

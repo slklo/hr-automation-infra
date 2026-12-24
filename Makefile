@@ -2,7 +2,7 @@ SHELL := /bin/sh
 .DEFAULT_GOAL := help
 
 TERRAFORM ?= terraform
-TF_DIRS := bootstrap/terraform-state environments/dev $(sort $(wildcard modules/*)) $(sort $(wildcard examples/*))
+TF_DIRS := . bootstrap/terraform-state $(sort $(wildcard modules/*)) $(sort $(wildcard examples/*))
 
 .PHONY: help fmt fmt-check validate
 

@@ -21,5 +21,5 @@ sources, provider configuration, or backend configuration.
   the owner implements the module.
 - TODO: Add resource-specific validation alongside the implementation.
 
-Environment values belong in `environments/dev`. Configure providers and state
-in the calling root configuration, not inside this module.
+Deployment values belong in the repository root (`.`). Configure providers and
+state in the calling root configuration, not inside this module.
