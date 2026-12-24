@@ -1,0 +1,56 @@
+# Terraform local caches and generated artifacts
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+tfplan
+tfplan.*
+crash.log
+crash.*.log
+terraform.tfstate.d/
+.terraform.tfstate.lock.info
+
+# Local Terraform values and backend settings
+*.tfvars
+*.tfvars.json
+*.tfbackend
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# Non-sensitive example templates may be committed.
+!*.tfvars.example
+!*.tfvars.json.example
+!*.tfbackend.example
+# Keep .terraform.lock.hcl eligible for version control.
+
+# Credentials, environment values, and private keys
+.aws/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editor and OS files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Future application dependencies, build output, and caches
+node_modules/
+dist/
+build/
+coverage/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
