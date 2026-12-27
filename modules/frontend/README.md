@@ -1,25 +1,51 @@
-# frontend module
+# Frontend Infrastructure Module
 
-**Owner:** Member 2 — Frontend Infrastructure
+This Terraform module deploys the HR Automation frontend using:
 
-**Purpose:** S3 frontend hosting, CloudFront, Origin Access Control, and frontend deployment.
+- Amazon S3
+- Amazon CloudFront
+- CloudFront Origin Access Control (OAC)
 
-This is an empty reusable module scaffold. It contains no AWS resources, data
-sources, provider configuration, or backend configuration.
+## What this module creates
 
-## Files
+- A private S3 bucket for frontend files
+- S3 public-access blocking
+- S3 object ownership controls
+- S3 server-side encryption
+- A CloudFront Origin Access Control
+- A CloudFront distribution with HTTPS redirection
+- A bucket policy allowing CloudFront to read objects
 
-- `main.tf`: future resources and module logic.
-- `variables.tf`: future typed input contract.
-- `outputs.tf`: future output contract.
-- `versions.tf`: Terraform version requirement; provider requirements are deferred.
+## Inputs
 
-## Planned work
+| Name | Description | Default |
+|---|---|---|
+| `name_prefix` | Prefix used for resource names | `hr-automation` |
+| `environment` | Deployment environment | `dev` |
+| `index_document` | Main frontend file | `index.html` |
+| `error_document` | Fallback frontend file | `index.html` |
+| `cloudfront_price_class` | CloudFront price class | `PriceClass_100` |
+| `tags` | Tags applied to resources | `{}` |
 
-- TODO: Define the frontend bucket, distribution, and deployment interfaces with the DNS and IAM owners.
-- TODO: Document required inputs, optional inputs, outputs, and dependencies when
-  the owner implements the module.
-- TODO: Add resource-specific validation alongside the implementation.
+## Outputs
 
-Deployment values belong in the repository root (`.`). Configure providers and
-state in the calling root configuration, not inside this module.
+| Name | Description |
+|---|---|
+| `frontend_bucket_name` | Name of the private S3 bucket |
+| `cloudfront_distribution_id` | CloudFront distribution ID |
+| `cloudfront_domain_name` | CloudFront website domain |
+| `frontend_bucket_arn` | S3 bucket ARN |
+| `cloudfront_oac_id` | CloudFront Origin Access Control ID |
+
+## Security design
+
+The S3 bucket is not publicly accessible. Users access the frontend through CloudFront. CloudFront uses Origin Access Control and signed requests to read objects from S3.
+
+## Validation
+
+From the repository root, run:
+
+```bash
+terraform -chdir=modules/frontend fmt
+terraform -chdir=modules/frontend init -backend=false -input=false
+terraform -chdir=modules/frontend validate
