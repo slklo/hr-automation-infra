@@ -21,7 +21,7 @@ This Terraform module deploys the HR Automation frontend using:
 | Name | Description | Default |
 |---|---|---|
 | `name_prefix` | Prefix used for resource names | `hr-automation` |
-| `environment` | Deployment environment | `dev` |
+| `environment` | Deployment environment | `production` |
 | `index_document` | Main frontend file | `index.html` |
 | `error_document` | Fallback frontend file | `index.html` |
 | `cloudfront_price_class` | CloudFront price class | `PriceClass_100` |

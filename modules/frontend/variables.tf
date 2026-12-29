@@ -7,7 +7,7 @@ variable "name_prefix" {
 variable "environment" {
   description = "Deployment environment name."
   type        = string
-  default     = "dev"
+  default     = "production"
 }
 
 variable "index_document" {
